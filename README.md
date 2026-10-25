@@ -19,7 +19,7 @@ So this is important, considering the size of the model and that it is under tra
 So this LLM went through 2 phases a smaller test phase and the "serious" one.
 
  - Phase 1: A smaller 24M parameters model trained using tinyStories made just to check if the training loop actually worked or not before spending 20+ hours training the model (this alone took 6 hours to train)
- - Phase 2: The actual LLM, 155M parameters, though it's small its still very impressive (for all the people that want to know: `d_model=768, n_heads=12, n_layer=12, block_size=256`, from `train.py`), this was trained on around 2B tokens of cybersecurity docs
+ - Phase 2: The actual LLM, 155M parameters, though it's small its still very impressive (for all the people that want to know: `d_model=768, n_heads=12, n_layer=12, block_size=256`, from `train.py`), this was trained on around 2B tokens, but only 6.7M of those are cybersecurity docs, the rest is fineweb-edu (general web text)
 
 ## What security docs?
 
