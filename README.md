@@ -54,6 +54,19 @@ I also did some filtering such as dropping link-heavy chunks, stripping URLs fro
 
 I also did sampling tuning like top-k + repetition penalty + temperature and i actually measured which settings give more accurate answers instead of eye balling it
 
+## Fix after the Stardance review
+
+The first version of the demo was giving wrong or empty answers, so the fix was done by claude code, this is what changed in the API (`voidseed-deploy`):
+
+ - The prompt was cut from the start, so the context (where the best passage is) got thrown away, now the context gets cut and the question never does
+ - There was a space after `Answer:` that messed up the tokens
+ - `enc.encode` crashed (error 500) when a doc had the literal text `<|endoftext|>`, now it uses `encode_ordinary`
+ - New search (`search_v2.py` and `search_v3.py`), it ignores question words like "what" or "how", headings count 5x more, wordlist files are skipped and it reranks the results so explanations win over code
+ - Answers get cut at the first blank line or code block so the model doesnt keep writing the rest of the doc
+ - The model got fine-tuned (SFT) on question/answer examples with context, so it answers from the passage and stops, plus basic stuff like "hello", the examples were made from the security docs headings and from Dolly-15k (Databricks, CC BY-SA 3.0), the weights are `sft.pt`
+
+On 300 security questions it never saw in training, the F1 went from 0.127 to 0.545 and the empty answers from 60 to 0, it still gets a lot wrong so the known limitation above still applies
+
 ## Hardware
 
 This is also a fun part, so the model was trained on my main pc using a RTX 2080 Super with fp16 instead of bf16 why you might ask, well because Turing GPUs dont have real bf16 tensor cores, so bf16 gets emulated which is slower than fp16 because it emulated
