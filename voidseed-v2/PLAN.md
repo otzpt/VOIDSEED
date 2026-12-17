@@ -1,11 +1,15 @@
 # VOIDSEED v2: plan
 
-> Planning notes written by Claude from a conversation with otzpt, 2026-12-17.
-> Nothing here is built yet. Numbers marked "calculated" were not measured.
+> Planning notes written by Claude from conversations with otzpt, 2026-12-15 and 2026-12-17.
+> Only `power.c` exists so far. Numbers marked "calculated" were not measured.
 
 ## Goal
 
 Run VOIDSEED in C on a Raspberry Pi 3 and on a PineTime watch, and learn how an LLM works by writing the engine by hand.
+
+The new model should hold a short conversation, with some security and coding knowledge and a good way of talking to people.
+
+The training screen has its own page: [TUI.md](TUI.md).
 
 ## Where v1 stands
 
@@ -18,6 +22,12 @@ Counted in the checkpoints:
 
 The token table and the output layer have the same shape. Sharing one (weight tying, as GPT-2 does) would save
 38.6M in the big model. It has to be done from the start of training.
+
+Other limits to fix in the new model:
+
+- The GPT-2 vocabulary has 50,257 tokens. An own tokenizer with about 16,000 would free a lot of space.
+- It only sees 256 tokens. A chat needs more, around 1024.
+- Attention has no output layer to mix the heads. Copy that in the C port of v1, then fix it in v2.
 
 ## Targets
 
@@ -65,6 +75,9 @@ One model is not split between them, because every token would wait for Bluetoot
 - [ ] Export the Phase 2 weights to a simple file
 - [ ] Load them in C and run one block, with the same numbers as PyTorch
 - [ ] Generate text in C on the PC
+- [ ] Tokenizer in C, where text comes back identical
+- [ ] Training in C on the CPU with a tiny model, gradients checked against PyTorch
+- [ ] Training on the GPU, same loss as on the CPU
 - [ ] The same code on the Pi 3, with tokens per second measured
 - [ ] 8-bit weights
 - [ ] Train the dense watch model and run it on the PC
